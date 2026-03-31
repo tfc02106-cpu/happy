@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>大樂透模擬統計</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; }
+    label { margin-right: 10px; font-weight: bold; }
+    select, button { margin-right: 20px; padding: 5px 10px; }
+    canvas { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>大樂透模擬統計</h1>
+
+  <label for="drawCount">選擇開獎次數：</label>
+  <select id="drawCount">
+    <option value="40">40 次</option>
+    <option value="120">120 次</option>
+    <option value="360">360 次</option>
+  </select>
+
+  <button id="runBtn">模擬開獎</button>
+
+  <canvas id="lottoChart" width="800" height="400"></canvas>
+
+  <script>
+    const numbersPerDraw = 6;
+    const maxNumber = 49;
+
+    const ctx = document.getElementById('lottoChart').getContext('2d');
+
+    // 初始化直方圖
+    const labels = Array.from({length: maxNumber}, (_, i) => i + 1);
+    let counts = Array(maxNumber).fill(0);
+
+    let lottoChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: '出現次數',
+          data: counts,
+          backgroundColor: 'rgba(54, 162, 235, 0.7)',
+          borderColor: 'rgba(54, 162, 235, 1)',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        scales: {
+          x: { title: { display: true, text: '號碼' } },
+          y: { 
+            beginAtZero: true,
+            title: { display: true, text: '次數' },
+            ticks: { stepSize: 1 }
+          }
+        }
+      }
+    });
+
+    // 模擬單次開獎
+    function drawLotto() {
+      let draw = new Set();
+      while (draw.size < numbersPerDraw) {
+        let num = Math.floor(Math.random() * maxNumber) + 1;
+        draw.add(num);
+      }
+      return Array.from(draw);
+    }
+
+    // 執行模擬
+    function runSimulation(totalDraws) {
+      counts = Array(maxNumber).fill(0);
+
+      for (let i = 0; i < totalDraws; i++) {
+        let draw = drawLotto();
+        draw.forEach(num => counts[num - 1]++);
+      }
+
+      // 更新直方圖
+      lottoChart.data.datasets[0].data = counts;
+      lottoChart.update();
+    }
+
+    // 按鈕事件
+    document.getElementById('runBtn').addEventListener('click', () => {
+      const totalDraws = parseInt(document.getElementById('drawCount').value);
+      runSimulation(totalDraws);
+    });
+
+    // 初始模擬 40 次
+    runSimulation(40);
+  </script>
+</body>
+</html>
